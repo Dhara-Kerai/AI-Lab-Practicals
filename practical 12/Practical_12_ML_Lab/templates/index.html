@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Practical 12 | Machine Learning Model Lab</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root{--bg:#f5f7fb;--card:#fff;--ink:#172033;--muted:#69758a;--line:#e5eaf2;--blue:#3659e3;--blue2:#edf1ff;--green:#11795b;--orange:#b96518;--shadow:0 8px 26px rgba(23,32,51,.055)}
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+    .wrap{max-width:1240px;margin:auto;padding:30px 22px 50px}.top{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;margin-bottom:25px}
+    .eyebrow{color:var(--blue);font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:11px}.top h1{font-size:clamp(27px,4vw,39px);line-height:1.15;margin:8px 0}.sub{color:var(--muted);max-width:760px}.tag{white-space:nowrap;background:#e8f7f0;color:#147553;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:750}
+    .grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:17px}.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:21px;box-shadow:var(--shadow);min-width:0}.span-12{grid-column:span 12}.span-8{grid-column:span 8}.span-7{grid-column:span 7}.span-6{grid-column:span 6}.span-5{grid-column:span 5}.span-4{grid-column:span 4}
+    h2{font-size:18px;margin:0 0 5px} h3{font-size:14px;margin:0 0 8px}.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}.metric{padding:16px;border:1px solid var(--line);border-radius:13px;background:#fbfcff}.metric .value{font-size:25px;font-weight:800;letter-spacing:-.04em}.metric .label{font-size:12px;color:var(--muted)}
+    .modelgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-top:16px}.model{border:1px solid var(--line);border-radius:13px;padding:15px}.model.best{border-color:#9caeff;background:#f8f9ff}.modelhead{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:800}.pill{font-size:10px;background:var(--blue2);color:var(--blue);border-radius:99px;padding:4px 7px;font-weight:800}.score{font-size:28px;font-weight:850;margin:10px 0 4px}.bar{height:6px;border-radius:9px;background:#edf0f6;overflow:hidden;margin:8px 0 13px}.bar span{display:block;height:100%;background:var(--blue);border-radius:9px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stats div{background:#f7f8fb;border-radius:8px;padding:7px}.stats b{display:block;font-size:14px}.stats small{font-size:10px;color:var(--muted)}
+    .chartbox{height:260px;position:relative;margin-top:14px}.cmgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-top:15px}.cm{border:1px solid var(--line);border-radius:12px;padding:13px}.cm h3{text-align:center}.matrix{width:100%;border-collapse:separate;border-spacing:4px;text-align:center;font-size:13px}.matrix th{font-size:10px;color:var(--muted);font-weight:700}.matrix td{padding:13px 5px;border-radius:7px;font-weight:800;background:#edf1ff}.matrix td.diag{background:#d9f5e8;color:#116c4f}.matrix td.off{background:#fff0df;color:#97500f}
+    .formgrid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.field label{display:block;font-weight:750;font-size:12px;margin-bottom:6px}.field input{width:100%;padding:12px;border:1px solid #dbe1ec;border-radius:10px;font:inherit;background:#fff}.field input:focus{outline:2px solid #b9c5ff;border-color:var(--blue)}.btn{border:0;border-radius:10px;background:var(--blue);color:#fff;padding:12px 17px;font:inherit;font-weight:800;cursor:pointer}.btn:hover{filter:brightness(.95)}.resultgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}.pred{border:1px solid var(--line);border-radius:12px;padding:13px}.pred .pname{font-size:11px;color:var(--muted)}.pred .out{font-weight:850;margin-top:4px}.pass{color:var(--green)}.needs{color:var(--orange)}.notice{background:#fff8e9;border:1px solid #f4dfb4;color:#754c10;padding:12px 14px;border-radius:10px;font-size:12px;margin-top:14px}.error{color:#a52626;background:#fff0f0;padding:10px 12px;border-radius:9px;margin-bottom:12px}
+    .explain{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-top:15px}.explain article{padding:14px;border:1px solid var(--line);border-radius:12px}.explain p{font-size:13px;color:var(--muted);margin:5px 0 0}.tree{width:100%;height:auto;border:1px solid var(--line);border-radius:12px;margin-top:12px}.foot{color:var(--muted);font-size:12px;text-align:center;margin-top:25px}
+    @media(max-width:900px){.span-8,.span-7,.span-6,.span-5,.span-4{grid-column:span 12}.metrics{grid-template-columns:repeat(2,1fr)}.modelgrid,.cmgrid,.explain{grid-template-columns:1fr}.top{display:block}.tag{display:inline-block;margin-top:12px}}
+    @media(max-width:520px){.wrap{padding:20px 12px}.card{padding:15px}.formgrid,.resultgrid{grid-template-columns:1fr}.metrics{gap:8px}.metric .value{font-size:22px}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="eyebrow">Artificial Intelligence Lab · Practical 12</div>
+      <h1>Machine Learning Model Lab</h1>
+      <p class="sub">Train and evaluate three classification algorithms on the same educational dataset, inspect their errors, and compare predictions for a new sample.</p>
+    </div>
+    <div class="tag">● Models trained</div>
+  </header>
+
+  <section class="metrics">
+    <div class="metric"><div class="value">{{ dataset_count }}</div><div class="label">Synthetic examples</div></div>
+    <div class="metric"><div class="value">{{ train_count }}</div><div class="label">Training examples</div></div>
+    <div class="metric"><div class="value">{{ test_count }}</div><div class="label">Held-out test examples</div></div>
+    <div class="metric"><div class="value">3</div><div class="label">Algorithms compared</div></div>
+  </section>
+
+  <section class="card span-12">
+    <h2>Model performance comparison</h2>
+    <p class="muted">All models use the same stratified 75/25 train/test split. Scores below are calculated on the held-out test set.</p>
+    <div class="modelgrid">
+      {% for name in model_names %}
+      <article class="model {% if name == best_model %}best{% endif %}">
+        <div class="modelhead"><span>{{ name }}</span>{% if name == best_model %}<span class="pill">TOP F1</span>{% endif %}</div>
+        <div class="score">{{ results[name].accuracy }}%</div><div class="small">Accuracy</div>
+        <div class="bar"><span style="width:{{ results[name].accuracy }}%"></span></div>
+        <div class="stats">
+          <div><b>{{ results[name].precision }}%</b><small>Precision (Pass)</small></div>
+          <div><b>{{ results[name].recall }}%</b><small>Recall (Pass)</small></div>
+          <div><b>{{ results[name].f1 }}%</b><small>F1-score (Pass)</small></div>
+          <div><b>{{ results[name].cm[0][0] + results[name].cm[1][1] }}/{{ test_count }}</b><small>Correct predictions</small></div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    <p class="small" style="margin-top:15px">“Top F1” identifies the highest F1-score in this particular split; it does not establish that a model is universally best.</p>
+  </section>
+
+  <div class="grid" style="margin-top:17px">
+    <section class="card span-7">
+      <h2>Accuracy vs. F1-score</h2><p class="muted">Compare the models using two complementary metrics.</p>
+      <div class="chartbox"><canvas id="performanceChart" aria-label="Bar chart comparing model accuracy and F1-score"></canvas></div>
+    </section>
+    <section class="card span-5">
+      <h2>Dataset class balance</h2><p class="muted">Labels in the complete toy dataset.</p>
+      <div class="chartbox"><canvas id="balanceChart" aria-label="Doughnut chart of dataset class balance"></canvas></div>
+      <p class="small">{{ pass_count }} examples labelled Pass · {{ improve_count }} labelled Needs Improvement.</p>
+    </section>
+  </div>
+
+  <section class="card span-12" style="margin-top:17px">
+    <h2>Confusion matrices</h2>
+    <p class="muted">Rows are actual classes; columns are predicted classes. The diagonal cells are correct predictions.</p>
+    <div class="cmgrid">
+      {% for name in model_names %}
+      <article class="cm">
+        <h3>{{ name }}</h3>
+        <table class="matrix">
+          <thead><tr><th></th><th>Pred. Needs<br>Improvement</th><th>Pred. Pass</th></tr></thead>
+          <tbody>
+            <tr><th>Actual Needs<br>Improvement</th><td class="{% if results[name].cm[0][0] > 0 %}diag{% else %}off{% endif %}">{{ results[name].cm[0][0] }}</td><td class="{% if results[name].cm[0][1] > 0 %}off{% else %}diag{% endif %}">{{ results[name].cm[0][1] }}</td></tr>
+            <tr><th>Actual Pass</th><td class="{% if results[name].cm[1][0] > 0 %}off{% else %}diag{% endif %}">{{ results[name].cm[1][0] }}</td><td class="{% if results[name].cm[1][1] > 0 %}diag{% else %}off{% endif %}">{{ results[name].cm[1][1] }}</td></tr>
+          </tbody>
+        </table>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+
+  <div class="grid" style="margin-top:17px">
+    <section class="card span-5">
+      <h2>Try a new sample</h2>
+      <p class="muted">Enter values and compare how each trained model classifies the sample.</p>
+      {% if error %}<div class="error">{{ error }}</div>{% endif %}
+      <form method="post">
+        <div class="formgrid">
+          <div class="field"><label for="practice_hours">Practice hours per week (0–12)</label><input id="practice_hours" name="practice_hours" type="number" min="0" max="12" step="0.5" required value="{{ entered.practice_hours }}"></div>
+          <div class="field"><label for="attendance">Attendance percentage (0–100)</label><input id="attendance" name="attendance" type="number" min="0" max="100" step="1" required value="{{ entered.attendance }}"></div>
+        </div>
+        <button class="btn" type="submit" style="margin-top:14px;width:100%">Predict with all models →</button>
+      </form>
+      {% if prediction %}
+      <div class="resultgrid">
+        {% for name in model_names %}
+        <article class="pred">
+          <div class="pname">{{ name }}</div>
+          <div class="out {% if prediction.models[name] == 'Pass' %}pass{% else %}needs{% endif %}">{{ prediction.models[name] }}</div>
+          {% if prediction.probabilities[name] is not none %}<div class="small">Maximum class probability: {{ prediction.probabilities[name] }}%</div>{% endif %}
+        </article>
+        {% endfor %}
+      </div>
+      <div class="notice">These are model outputs for a synthetic classroom exercise, not a validated assessment of any real student's ability or future performance.</div>
+      {% endif %}
+    </section>
+    <section class="card span-7">
+      <h2>Decision Tree visualization</h2>
+      <p class="muted">The tree below was fitted on the training subset only. Each split uses practice hours or attendance to separate the classes.</p>
+      <img class="tree" src="{{ url_for('static', filename='decision_tree.png') }}" alt="Decision Tree diagram showing learned classification splits">
+      <p class="small">Read each node from top to bottom: apply the condition, follow the matching branch, and continue until a leaf gives the predicted class.</p>
+    </section>
+  </div>
+
+  <section class="card span-12" style="margin-top:17px">
+    <h2>How the algorithms work</h2>
+    <p class="muted">Each algorithm learns from the same training examples, but uses a different decision strategy.</p>
+    <div class="explain">
+      <article><h3>k-Nearest Neighbours (k-NN)</h3><p>Scales the two features, finds the three nearest training examples, and predicts the majority class among those neighbours.</p></article>
+      <article><h3>Decision Tree</h3><p>Learns a sequence of feature-based splits. The depth is limited to three to keep the model easier to inspect and reduce complexity.</p></article>
+      <article><h3>Gaussian Naive Bayes</h3><p>Estimates feature distributions for each class and uses Bayes' theorem, assuming the features are conditionally independent within each class.</p></article>
+    </div>
+    <div class="notice"><strong>Academic limitation:</strong> this is a small, hand-created synthetic dataset designed to demonstrate a workflow. Its labels are illustrative, and results may change with another split or dataset. Do not interpret them as scientific evidence about student performance.</div>
+  </section>
+  <footer class="foot">Practical 12 · Supervised classification · Python, Flask and scikit-learn</footer>
+</div>
+<script>
+const names = {{ model_names|tojson }};
+const accuracy = {{ chart_accuracy|tojson }};
+const f1 = {{ chart_f1|tojson }};
+const passCount = {{ pass_count|tojson }};
+const improveCount = {{ improve_count|tojson }};
+if (window.Chart) {
+  new Chart(document.getElementById('performanceChart'), {
+    type: 'bar',
+    data: { labels: names, datasets: [
+      {label: 'Accuracy (%)', data: accuracy, borderWidth: 1},
+      {label: 'F1-score (%)', data: f1, borderWidth: 1}
+    ]},
+    options: {responsive:true, maintainAspectRatio:false, scales:{y:{beginAtZero:true,max:100,title:{display:true,text:'Score (%)'}}}, plugins:{legend:{position:'bottom'}}}
+  });
+  new Chart(document.getElementById('balanceChart'), {
+    type: 'doughnut',
+    data: {labels:['Pass','Needs Improvement'],datasets:[{data:[passCount,improveCount],borderWidth:2}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}}}
+  });
+}
+</script>
+</body>
+</html>
